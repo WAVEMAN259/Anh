@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviator Pink Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron&display=swap" rel="stylesheet">
+<style>
+body{margin:0;padding:0;font-family:'Orbitron',sans-serif;color:white;text-align:center;height:100vh;display:flex;justify-content:center;align-items:center;background:url('https://your-link-to-clear-dark-futuristic-bg.jpg') no-repeat center center fixed;background-size:cover;overflow:hidden;}
+.clouds-background{position:absolute;top:0;left:0;width:100%;height:100%;background:url('https://your-link-to-clearer-smoke-effect.jpg') no-repeat center center fixed;background-size:cover;opacity:.8;z-index:-1;}
+.login-card{background:rgba(0,0,0,.7);border-radius:10px;padding:40px;box-shadow:0 4px 20px rgba(255,102,178,.7);max-width:400px;width:100%;text-align:center;position:relative;}
+#userCounter{position:absolute;top:10px;right:10px;font-size:14px;color:#fff;text-shadow:0 0 10px #ff66b2;}
+h1{font-size:32px;color:#ff66b2;text-shadow:0 0 20px #ff66b2,0 0 40px #ff66b2;margin-bottom:20px;}
+.header{font-size:13px;color:#fff;margin-bottom:20px;text-shadow:0 0 10px #ff66b2;}
+input,button{padding:12px;margin:10px 0;width:80%;border:none;border-radius:5px;background:rgba(255,255,255,.2);color:white;font-size:18px;}
+button{background-color:#ff66b2;cursor:pointer;box-shadow:0 0 15px #ff66b2;transition:.3s;}
+button:hover{background-color:#8a4dff;transform:scale(1.05);box-shadow:0 0 20px #8a4dff;}
+.footer{font-size:14px;margin-top:20px;color:#fff;text-shadow:0 0 5px #ff66b2;}
+.info{font-size:12px;margin:20px 0;color:#fff;text-shadow:0 0 15px #ff66b2;max-width:80%;margin-left:auto;margin-right:auto;}
+</style>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<div class="clouds-background"></div>
+<div class="login-card">
+  <div id="userCounter">👥 Active: 0</div>
+  <h1>Aviator Pink Bot</h1>
+  <div class="header">FlightZone Signals by B.JAY</div>
+
+  <!-- ❌ PASSWORD REMOVED -->
+  <input type="text" id="bettingSite" placeholder="Betting Site"><br>
+
+  <button onclick="login()">Enter</button>
+
+  <div class="info">
+    Unlock exclusive AI-powered predictions tailored to give you the edge in Aviator betting.
+    Join the FlightZone Signals community and elevate your strategy with precision and real-time insights.
+  </div>
+  <div class="footer">All rights reserved © FlightZone Signals 2025</div>
+</div>
+
+<script>
+  // FIREBASE CONFIG
+  const firebaseConfig = {
+    apiKey: "AIzaSyD2j0mCv2godRtmL8suKnHweYYs_lyYIRE",
+    authDomain: "jetx-414a1.firebaseapp.com",
+    databaseURL: "https://jetx-414a1-default-rtdb.firebaseio.com",
+    projectId: "jetx-414a1",
+    storageBucket: "jetx-414a1.appspot.com",
+    messagingSenderId: "386298077127",
+    appId: "1:386298077127:web:105c194590c3979371c3e2"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+
+  // ACTIVE USER TRACKER
+  const uid = "u_" + Math.random().toString(36).slice(2, 10);
+  const userRef = database.ref("activeUsers/pinkbot/" + uid);
+  userRef.set({ timestamp: Date.now() });
+  setInterval(() => userRef.set({ timestamp: Date.now() }), 20000);
+  window.addEventListener("beforeunload", () => userRef.remove());
+  const usersRef = database.ref("activeUsers/pinkbot");
+  usersRef.on("value", snap => {
+    let active = 0, now = Date.now();
+    snap.forEach(ch => {
+      if (now - ch.val().timestamp < 60000) active++;
+    });
+    document.getElementById("userCounter").innerText = "👥 Active: " + active;
+  });
+
+  // LOGIN WITHOUT PASSWORD
+  async function login() {
+    const site = document.getElementById("bettingSite").value.trim();
+    if (!site) return alert("Please enter your betting site");
+
+    try {
+      const allowed = await database.ref("auth/matrix/allowedSites/" + site).get();
+      if (!allowed.exists()) return alert("This betting site is not allowed.");
+
+      // Mark active site user
+      await database.ref("auth/pinkbot/inUse/" + site).set(true);
+      await database.ref("auth/pinkbot/inUse/" + site).onDisconnect().remove();
+
+      document.querySelector(".login-card").innerHTML = "<h1>Access Granted...</h1>";
+      setTimeout(() => {
+        window.location.href = "aviator_ppink_signals.html";
+      }, 2000);
+    } catch (err) {
+      alert("Login error: " + err.message);
+    }
+  }
+
+  // ANTI-INSPECT
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.onkeydown = e => {
+    if (e.keyCode === 123) return false;
+    if (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) return false;
+    if (e.ctrlKey && e.keyCode === 85) return false;
+  };
+  setInterval(() => {
+    const before = new Date();
+    debugger;
+    if (new Date() - before > 100) {
+      alert("Developer tools disabled!");
+      location.reload();
+    }
+  }, 1000);
+</script>
+</body>
+</html>
